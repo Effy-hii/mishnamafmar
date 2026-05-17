@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>משנה על הזמן</title>
+  <style>
+    :root{
+      --blue:#1463a5;
+      --blue-dark:#0f4675;
+      --green:#16865b;
+      --green-dark:#0e5d41;
+      --bg:#f3f8fb;
+      --card:#ffffff;
+      --text:#102033;
+      --muted:#5f7185;
+      --red:#c0392b;
+      --yellow:#f2b705;
+      --border:#dce8f0;
+      --shadow:0 16px 40px rgba(16,32,51,.12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top right, rgba(20,99,165,.16), transparent 34%), radial-gradient(circle at bottom left, rgba(22,134,91,.15), transparent 36%), var(--bg);
+      color:var(--text);
+      min-height:100vh;
+    }
+    button,input,select{font:inherit}
+    .app{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+    .screen{width:min(1180px,100%); display:none; animation:fade .25s ease-out;}
+    .screen.active{display:block}
+    @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:translateY(0)}}
+    .hero,.panel,.question-card,.end-card{
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(220,232,240,.9);
+      border-radius:28px;
+      box-shadow:var(--shadow);
+      padding:clamp(22px,4vw,48px);
+    }
+    .hero{text-align:center; max-width:920px; margin:auto;}
+    .icon-row{display:flex; gap:14px; justify-content:center; align-items:center; margin-bottom:10px; font-size:44px}
+    h1{font-size:clamp(44px,7vw,82px); margin:0 0 12px; color:var(--blue-dark); letter-spacing:-1px;}
+    .subtitle{font-size:clamp(20px,2.4vw,32px); color:var(--green-dark); margin:0 0 28px; font-weight:700;}
+    .small-note{font-size:18px; color:var(--muted); margin-top:12px;}
+    .primary,.secondary,.danger,.ghost{
+      border:none; cursor:pointer; border-radius:18px; padding:16px 28px; font-weight:800; font-size:clamp(18px,2vw,24px); transition:.15s ease; min-height:58px;
+    }
+    .primary{background:linear-gradient(135deg,var(--green),var(--blue)); color:white; box-shadow:0 12px 24px rgba(20,99,165,.22)}
+    .primary:hover{transform:translateY(-2px); box-shadow:0 16px 28px rgba(20,99,165,.28)}
+    .secondary{background:#eaf5f1; color:var(--green-dark); border:1px solid #cfe9df}
+    .danger{background:#fff1ef; color:var(--red); border:1px solid #ffd2cc; font-size:18px; padding:11px 18px; min-height:44px}
+    .ghost{background:#eef5fb; color:var(--blue-dark); border:1px solid #d7e7f3; font-size:18px; padding:11px 18px; min-height:44px}
+    .top-actions{position:fixed; top:14px; left:14px; display:flex; gap:8px; z-index:5; flex-wrap:wrap; justify-content:flex-start; max-width:calc(100% - 28px)}
+    .grid{display:grid; gap:22px;}
+    .topic-grid{grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:26px;}
+    .topic-card{background:var(--card); border:2px solid var(--border); border-radius:24px; padding:32px; text-align:center; cursor:pointer; transition:.15s ease; min-height:230px; display:flex; flex-direction:column; justify-content:center; align-items:center;}
+    .topic-card:hover{transform:translateY(-3px); border-color:var(--green); box-shadow:0 12px 26px rgba(16,32,51,.10)}
+    .topic-card .emoji{font-size:54px; margin-bottom:14px}
+    .topic-card h2{font-size:clamp(26px,3.5vw,42px); margin:0 0 10px; color:var(--blue-dark)}
+    .topic-card p{font-size:clamp(18px,2vw,24px); margin:0; color:var(--green-dark); font-weight:700}
+    .form-row{display:grid; grid-template-columns:1fr 1fr; gap:22px; margin:28px 0;}
+    label{display:block; font-size:22px; font-weight:800; color:var(--blue-dark); margin-bottom:9px}
+    input,select{width:100%; border:2px solid var(--border); border-radius:18px; padding:16px; font-size:24px; background:white; color:var(--text); outline:none;}
+    input:focus,select:focus{border-color:var(--green); box-shadow:0 0 0 4px rgba(22,134,91,.12)}
+    .setup-title{font-size:clamp(32px,5vw,58px); color:var(--blue-dark); margin:0 0 12px; text-align:center}
+    .setup-subtitle{text-align:center; color:var(--green-dark); font-size:24px; font-weight:800; margin:0 0 16px;}
+
+    .game-layout{display:grid; grid-template-columns:260px 1fr 260px; gap:18px; align-items:stretch;}
+    .score-card{background:var(--card); border:2px solid var(--border); border-radius:24px; padding:22px; text-align:center; box-shadow:0 8px 24px rgba(16,32,51,.08); display:flex; flex-direction:column; justify-content:center; min-height:180px;}
+    .score-card.active-team{border-color:var(--green); box-shadow:0 0 0 5px rgba(22,134,91,.12), 0 10px 26px rgba(16,32,51,.10)}
+    .team-name{font-size:clamp(20px,2vw,28px); color:var(--blue-dark); font-weight:900; margin-bottom:12px; word-break:break-word}
+    .score{font-size:clamp(42px,6vw,72px); line-height:1; font-weight:1000; color:var(--green-dark)}
+    .question-card{padding:clamp(18px,3vw,36px);}
+    .game-meta{display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin-bottom:18px;}
+    .badge{background:#edf7f2; color:var(--green-dark); border:1px solid #cee7dd; border-radius:999px; padding:10px 16px; font-weight:900; text-align:center; font-size:18px;}
+    .timer{width:92px; height:92px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin:auto; background:linear-gradient(135deg,#fff,#eaf5f1); border:5px solid var(--green); color:var(--blue-dark); font-size:42px; font-weight:1000; box-shadow:0 8px 22px rgba(16,32,51,.10)}
+    .timer.warning{border-color:var(--yellow); color:#9a6c00}
+    .timer.danger-timer{border-color:var(--red); color:var(--red)}
+    .turn-banner{background:linear-gradient(135deg,rgba(22,134,91,.12),rgba(20,99,165,.12)); border:2px solid #cfe9df; color:var(--blue-dark); border-radius:22px; padding:14px 20px; text-align:center; font-weight:1000; font-size:clamp(24px,3vw,38px); margin-bottom:18px;}
+    .q-text{font-size:clamp(30px,4.2vw,54px); line-height:1.25; font-weight:900; text-align:center; margin:18px 0 28px; color:var(--text);}
+    .answers{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px;}
+    .answer{background:white; border:3px solid var(--border); color:var(--text); border-radius:22px; padding:22px 18px; text-align:right; cursor:pointer; min-height:112px; font-size:clamp(21px,2.2vw,30px); font-weight:800; transition:.12s ease; display:flex; align-items:center; gap:12px;}
+    .answer:hover:not(:disabled){border-color:var(--blue); transform:translateY(-2px); box-shadow:0 10px 22px rgba(16,32,51,.10)}
+    .answer:disabled{cursor:not-allowed; opacity:.85}
+    .answer .letter{background:#eef5fb; color:var(--blue-dark); min-width:46px; height:46px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-weight:1000; flex-shrink:0}
+    .answer.correct{border-color:var(--green); background:#ecfff7; color:var(--green-dark)}
+    .answer.wrong{border-color:var(--red); background:#fff3f1; color:var(--red)}
+    .feedback{display:none; margin-top:22px; border-radius:22px; padding:18px 22px; border:2px solid var(--border); background:#f8fbfd;}
+    .feedback.show{display:block}
+    .feedback h3{font-size:clamp(24px,3vw,38px); margin:0 0 10px;}
+    .feedback p{font-size:clamp(20px,2vw,28px); margin:0; line-height:1.35; font-weight:700}
+    .feedback.good{border-color:#bae5d3; background:#ecfff7; color:var(--green-dark)}
+    .feedback.bad,.feedback.timeout{border-color:#ffd2cc; background:#fff6f4; color:#7f2118}
+    .next-row{display:flex; justify-content:center; margin-top:22px; gap:12px; flex-wrap:wrap;}
+    .end-card{text-align:center; max-width:980px; margin:auto;}
+    .winner{font-size:clamp(34px,5vw,64px); color:var(--green-dark); font-weight:1000; margin:16px 0;}
+    .final-scores{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:28px 0;}
+    .final-score-box{border:2px solid var(--border); border-radius:22px; padding:24px; background:white}
+    .final-score-box h3{margin:0 0 12px; font-size:28px; color:var(--blue-dark)}
+    .final-score-box div{font-size:54px; font-weight:1000; color:var(--green-dark)}
+    .center{text-align:center}
+    .hide{display:none!important}
+    @media (max-width:900px){
+      .app{padding:14px; padding-top:72px; align-items:flex-start}
+      .topic-grid,.form-row,.answers,.final-scores{grid-template-columns:1fr}
+      .game-layout{grid-template-columns:1fr;}
+      .score-card{min-height:110px; padding:14px}
+      .game-meta{grid-template-columns:1fr;}
+      .timer{width:78px; height:78px; font-size:34px}
+      .answer{min-height:86px}
+      .top-actions{top:8px; left:8px; right:8px; justify-content:center}
+      .danger,.ghost{font-size:16px; padding:9px 12px}
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="dramatic_music(5).mp3" loop preload="auto"></audio>
+  <div class="top-actions hide" id="topActions">
+    <button class="ghost" id="musicBtn" type="button">הפעל מוזיקה</button>
+    <button class="danger" id="restartBtn" type="button">התחל משחק מחדש</button>
+  </div>
+
+  <main class="app">
+    <section id="startScreen" class="screen active">
+      <div class="hero">
+        <div class="icon-row"><span>📘</span><span>⏱️</span><span>🏆</span></div>
+        <h1>משנה על הזמן</h1>
+        <p class="subtitle">משחק טריוויה כיתתי לחזרה לקראת מבחן מפמ״ר במשנה</p>
+        <button class="primary" id="startBtn">התחילו לשחק</button>
+        <p class="small-note">בחרו נושא, הזינו שמות קבוצות — וצאו למרוץ מהיר על המשנה.</p>
+      </div>
+    </section>
+
+    <section id="topicScreen" class="screen">
+      <div class="panel">
+        <h2 class="setup-title">בחרו מסלול משחק</h2>
+        <p class="setup-subtitle">בוחרים את הנושא שעליו הכיתה נבחנת</p>
+        <div class="topic-grid grid">
+          <button class="topic-card" data-topic="bava">
+            <span class="emoji">🔎</span>
+            <h2>בבא מציעא פרק ב</h2>
+            <p>השבת אבדה</p>
+          </button>
+          <button class="topic-card" data-topic="shabbat">
+            <span class="emoji">🕯️</span>
+            <h2>שבת פרקים א + ז</h2>
+            <p>יציאות השבת ול״ט מלאכות</p>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="setupScreen" class="screen">
+      <div class="panel">
+        <h2 class="setup-title">הכנת המשחק</h2>
+        <p class="setup-subtitle" id="selectedTopicLabel"></p>
+        <div class="form-row">
+          <div>
+            <label for="teamAInput">שם קבוצה א׳</label>
+            <input id="teamAInput" value="קבוצה א׳" />
+          </div>
+          <div>
+            <label for="teamBInput">שם קבוצה ב׳</label>
+            <input id="teamBInput" value="קבוצה ב׳" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div>
+            <label for="questionCountSelect">מספר שאלות במשחק</label>
+            <select id="questionCountSelect">
+              <option value="10">10 שאלות</option>
+              <option value="15">15 שאלות</option>
+              <option value="20">20 שאלות</option>
+              <option value="25" selected>25 שאלות</option>
+            </select>
+          </div>
+          <div>
+            <label>כללי ניקוד</label>
+            <div class="small-note" style="font-size:22px;margin-top:13px;font-weight:800;color:var(--blue-dark)">10 נקודות לתשובה נכונה · 5 נקודות בונוס עד 7 שניות</div>
+          </div>
+        </div>
+        <div class="center">
+          <button class="primary" id="beginGameBtn">התחל משחק</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="game-layout">
+        <aside class="score-card" id="teamACard">
+          <div class="team-name" id="teamAName">קבוצה א׳</div>
+          <div class="score" id="teamAScore">0</div>
+        </aside>
+
+        <section class="question-card">
+          <div class="game-meta">
+            <div class="badge" id="topicBadge"></div>
+            <div class="timer" id="timer">20</div>
+            <div class="badge" id="questionCounter">שאלה 1 מתוך 25</div>
+          </div>
+          <div class="turn-banner" id="turnBanner">התור של: קבוצה א׳</div>
+          <div class="q-text" id="questionText"></div>
+          <div class="answers" id="answersBox"></div>
+          <div class="feedback" id="feedbackBox">
+            <h3 id="feedbackTitle"></h3>
+            <p id="feedbackText"></p>
+          </div>
+          <div class="next-row">
+            <button class="primary hide" id="nextBtn">לשאלה הבאה</button>
+          </div>
+        </section>
+
+        <aside class="score-card" id="teamBCard">
+          <div class="team-name" id="teamBName">קבוצה ב׳</div>
+          <div class="score" id="teamBScore">0</div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="endScreen" class="screen">
+      <div class="end-card">
+        <div class="icon-row"><span>🏆</span><span>📘</span><span>⏱️</span></div>
+        <h2 class="setup-title">המשחק הסתיים!</h2>
+        <div class="winner" id="winnerText"></div>
+        <div class="final-scores">
+          <div class="final-score-box">
+            <h3 id="finalTeamAName">קבוצה א׳</h3>
+            <div id="finalTeamAScore">0</div>
+          </div>
+          <div class="final-score-box">
+            <h3 id="finalTeamBName">קבוצה ב׳</h3>
+            <div id="finalTeamBScore">0</div>
+          </div>
+        </div>
+        <div class="next-row">
+          <button class="primary" id="newGameBtn">משחק חדש</button>
+          <button class="secondary" id="sameTopicBtn">שחק שוב באותו נושא</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const QUESTION_TIME = 20;
+    const SPEED_BONUS_LIMIT = 7;
+    const NORMAL_POINTS = 10;
+    const SPEED_BONUS = 5;
+
+    const topicLabels = {
+      bava: "בבא מציעא פרק ב — השבת אבדה",
+      shabbat: "שבת פרקים א + ז — יציאות השבת ול״ט מלאכות"
+    };
+
+    const questions = {
+      shabbat: [
+        {type:"ידע מהיר", q:"כמה אבות מלאכות יש בשבת?", a:["40","30","39","49"], correct:2, exp:"במשנה: אבות מלאכות ארבעים חסר אחת."},
+        {type:"נכון / לא נכון", q:"המשנה פותחת: “יציאות השבת שתים שהן ארבע בפנים ושתים שהן ארבע בחוץ”.", a:["נכון","לא נכון","נאמר רק ביום טוב","נאמר רק לגבי עירובין"], correct:0, exp:"כך לשון פתיחת שבת פרק א."},
+        {type:"מי חייב?", q:"העני עומד בחוץ, פשט את ידו לפנים ונתן לתוך ידו של בעל הבית. מי חייב?", a:["בעל הבית חייב והעני פטור","שניהם פטורים","שניהם חייבים","העני חייב ובעל הבית פטור"], correct:3, exp:"העני עשה את ההוצאה, ולכן העני חייב ובעל הבית פטור."},
+        {type:"מי חייב?", q:"בעל הבית פשט את ידו לחוץ ונתן לתוך ידו של העני. מי חייב?", a:["העני חייב","בעל הבית חייב","שניהם פטורים","שניהם חייבים"], correct:1, exp:"בעל הבית עשה את ההוצאה מרשותו לחוץ."},
+        {type:"מי חייב?", q:"העני פשט את ידו לפנים, ובעל הבית נטל מתוכה. מה הדין?", a:["שניהם פטורים","העני חייב","בעל הבית חייב","שניהם חייבים"], correct:0, exp:"זה עשה מקצת וזה עשה מקצת, ולכן שניהם פטורים."},
+        {type:"מי חייב?", q:"בעל הבית פשט את ידו לחוץ, והעני נטל מתוכה. מה הדין?", a:["העני חייב","בעל הבית חייב","שניהם פטורים","שניהם חייבים"], correct:2, exp:"המלאכה התחלקה בין שניהם, ולכן שניהם פטורים."},
+        {type:"ידע מהיר", q:"מה אסור לאדם לעשות סמוך למנחה עד שיתפלל?", a:["לשתות מים","ללכת לבית הכנסת","ללמוד תורה","לשבת לפני הספר"], correct:3, exp:"המשנה: לא ישב אדם לפני הספר סמוך למנחה עד שיתפלל."},
+        {type:"נכון / לא נכון", q:"אם התחילו באחד הדברים הסמוכים למנחה — אין מפסיקין לתפילה.", a:["לא נכון","נכון","נכון רק באכילה","נכון רק בדין"], correct:1, exp:"המשנה אומרת: ואם התחילו — אין מפסיקין."},
+        {type:"ידע מהיר", q:"למה כן מפסיקים לפי המשנה?", a:["לקריאת שמע","לתפילה","לאכילה","לדין"], correct:0, exp:"מפסיקין לקרות קריאת שמע, ואין מפסיקין לתפילה."},
+        {type:"נכון / לא נכון", q:"לא יצא החייט במחטו סמוך לחשיכה.", a:["לא נכון","רק אם אין עירוב","נכון","רק אם המחט בידו"], correct:2, exp:"המשנה: לא יצא החייט במחטו סמוך לחשיכה."},
+        {type:"ידע מהיר", q:"מדוע לא יצא החייט במחטו סמוך לחשיכה?", a:["שמא יאבד אותה","שמא ישכח ויצא","שמא יישבר הכלי","מפני שזה מוקצה"], correct:1, exp:"שמא ישכח ויצא."},
+        {type:"נכון / לא נכון", q:"מותר לקרוא לאור הנר בליל שבת בלי חשש.", a:["נכון","רק אם קורא בשקט","רק אם קורא פרק קצר","לא נכון"], correct:3, exp:"המשנה אוסרת לקרוא לאור הנר."},
+        {type:"ידע מהיר", q:"מה מותר לחזן לעשות לאור הנר?", a:["לקרוא את כל הפרשה","לכתוב את מקום הקריאה","לראות היכן התינוקות קוראים","להדליק נר נוסף"], correct:2, exp:"החזן רואה היכן התינוקות קוראים, אבל הוא לא יקרא."},
+        {type:"נכון / לא נכון", q:"מי ששכח עיקר שבת ועשה מלאכות הרבה בשבתות הרבה — חייב חטאת אחת בלבד.", a:["נכון","לא נכון","חייב על כל שבת","חייב על כל מלאכה"], correct:0, exp:"במשנה: אינו חייב אלא חטאת אחת."},
+        {type:"ידע מהיר", q:"מי שיודע עיקר שבת ועשה מלאכות הרבה בשבתות הרבה — על מה הוא חייב?", a:["על כל אב מלאכה","על כל שעה","על כל שבת ושבת","אינו חייב כלל"], correct:2, exp:"המשנה: חייב על כל שבת ושבת."},
+        {type:"ידע מהיר", q:"מי שיודע שהוא שבת ועשה מלאכות הרבה — על מה הוא חייב?", a:["רק חטאת אחת","על כל אב מלאכה ומלאכה","רק אם עשה הוצאה","רק על שבת אחת"], correct:1, exp:"המשנה: חייב על כל אב מלאכה ומלאכה."},
+        {type:"נכון / לא נכון", q:"העושה מלאכות הרבה מעין מלאכה אחת — אינו חייב אלא חטאת אחת.", a:["לא נכון","רק אם עשה בשוגג","רק אם עשה ברשות היחיד","נכון"], correct:3, exp:"כך נאמר בכלל הגדול: אינו חייב אלא חטאת אחת."},
+        {type:"ידע מהיר", q:"איזו מהמלאכות הבאות מופיעה ברשימת אבות המלאכה?", a:["השואל","המקנה","הזורע","המברך"], correct:2, exp:"הזורע הוא מן האבות המנויים במשנה."},
+        {type:"ידע מהיר", q:"איזו מלאכה באה אחרי הזורע ברשימת המשנה?", a:["החורש","הקוצר","הדש","האופה"], correct:0, exp:"הסדר פותח: הזורע, החורש, הקוצר."},
+        {type:"ידע מהיר", q:"איזו מלאכה מסיימת את רשימת ל״ט המלאכות?", a:["המבעיר","הקושר","הבונה","המוציא מרשות לרשות"], correct:3, exp:"סוף הרשימה: המוציא מרשות לרשות."},
+        {type:"נכון / לא נכון", q:"הכותב שתי אותיות הוא מאבות המלאכה.", a:["לא נכון","נכון","רק אם כתב בדיו","רק אם כתב ספר תורה"], correct:1, exp:"המשנה מונה: הכותב שתי אותיות."},
+        {type:"נכון / לא נכון", q:"הבונה והסותר שניהם מופיעים ברשימת אבות המלאכה.", a:["נכון","לא נכון","רק הבונה","רק הסותר"], correct:0, exp:"המשנה מונה את הבונה ואת הסותר."},
+        {type:"ידע מהיר", q:"מהו השיעור של המוציא תבן?", a:["כגרוגרת","כמלא פי גמל","שתי אותיות","כמלא פי פרה"], correct:3, exp:"המוציא תבן — כמלא פי פרה."},
+        {type:"ידע מהיר", q:"מהו השיעור של המוציא עצה?", a:["כמלא פי גמל","כמלא פי פרה","כגרוגרת","כמלא פי טלה"], correct:0, exp:"המוציא עצה — כמלא פי גמל."},
+        {type:"ידע מהיר", q:"מהו השיעור של המוציא עמיר?", a:["כמלא פי גדי","כגרוגרת","כמלא פי טלה","כמלא פי פרה"], correct:2, exp:"המוציא עמיר — כמלא פי טלה."},
+        {type:"ידע מהיר", q:"מהו השיעור של המוציא אוכלים?", a:["כמלא פי פרה","כגרוגרת","כמלא פי גמל","שתי תפירות"], correct:1, exp:"המוציא אוכלים — כגרוגרת."},
+        {type:"נכון / לא נכון", q:"כל האוכלים מצטרפים זה עם זה לשיעור כגרוגרת.", a:["לא נכון","רק פירות","נכון","רק ירקות"], correct:2, exp:"אוכלים מצטרפים זה עם זה, מפני ששוו בשיעוריהם."},
+        {type:"נכון / לא נכון", q:"תבן ועצה מצטרפים זה עם זה לשיעור אחד.", a:["נכון","רק אם שניהם יבשים","רק אם שניהם לחים","לא נכון"], correct:3, exp:"אין מצטרפין זה עם זה, מפני שלא שוו בשיעוריהם."},
+        {type:"ידע מהיר", q:"מה הדין בדבר שאינו כשר להצניע ואין מצניעין כמוהו, והוציאו בשבת?", a:["אין חייב אלא המצניעו","כל אדם חייב עליו","תמיד פטור","חייב רק ברשות היחיד"], correct:0, exp:"המשנה: אינו חייב אלא המצניעו."},
+        {type:"נכון / לא נכון", q:"המכבה והמבעיר שניהם נמנים באבות המלאכה.", a:["לא נכון","רק המכבה","רק המבעיר","נכון"], correct:3, exp:"המכבה והמבעיר נמנים שניהם בין אבות המלאכה."}
+      ],
+      bava: [
+        {type:"מה הדין?", q:"מצא פירות מפוזרין. מה הדין?", a:["חייב להכריז","לא ייגע בהן","הרי אלו שלו","יניח עד שיבוא אליהו"], correct:2, exp:"המשנה מונה פירות מפוזרין בין אלו מציאות שלו."},
+        {type:"מה הדין?", q:"מצא מעות מפוזרות. מה הדין?", a:["חייב להכריז","הרי אלו שלו","לא ייגע בהן","ייתן לבית דין"], correct:1, exp:"מעות מפוזרות הן מאלו מציאות שלו."},
+        {type:"מה הדין?", q:"מצא כריכות ברשות הרבים. מה הדין?", a:["לא ייגע בהן","חייב להכריז","יחזיר לבעל הבית","הרי אלו שלו"], correct:3, exp:"כריכות ברשות הרבים נמנות בין אלו מציאות שלו."},
+        {type:"מה הדין?", q:"מצא ככרות של נחתום. מה הדין?", a:["הרי אלו שלו","חייב להכריז","לא ייגע","ימתין שלושה רגלים"], correct:0, exp:"ככרות של נחתום — הרי אלו שלו."},
+        {type:"מה הדין?", q:"מצא ככרות של בעל הבית. מה הדין?", a:["הרי אלו שלו","לא ייגע","חייב להכריז","ימכור מיד"], correct:2, exp:"ככרות של בעל הבית נמנות בין אלו שחייב להכריז."},
+        {type:"מה הדין?", q:"מצא פירות בכלי. מה הדין?", a:["הרי אלו שלו","לא ייגע","מותר לאכול","חייב להכריז"], correct:3, exp:"מצא פירות בכלי — חייב להכריז."},
+        {type:"מה הדין?", q:"מצא כלי כמו שהוא. מה הדין?", a:["חייב להכריז","הרי אלו שלו","לא ייגע","יזרוק"], correct:0, exp:"כלי כמו שהוא — חייב להכריז."},
+        {type:"מה הדין?", q:"מצא מעות בכיס. מה הדין?", a:["הרי אלו שלו","חייב להכריז","לא ייגע","יחלק לעניים"], correct:1, exp:"מעות בכיס — חייב להכריז."},
+        {type:"מה הדין?", q:"מצא שלושה מטבעות זה על גב זה. מה הדין?", a:["הרי אלו שלו","לא ייגע","חייב להכריז","מותר להשתמש בהם"], correct:2, exp:"שלושה מטבעות זה על גב זה — חייב להכריז."},
+        {type:"מה הדין?", q:"מצא כריכות ברשות היחיד. מה הדין?", a:["הרי אלו שלו","לא ייגע","פטור מהשבה","חייב להכריז"], correct:3, exp:"כריכות ברשות היחיד — חייב להכריז."},
+        {type:"נכון / לא נכון", q:"כל דבר שיש בו סימן ויש לו תובעים — חייב להכריז.", a:["נכון","לא נכון","רק במעות","רק בכלים"], correct:0, exp:"המשנה לומדת מן השמלה: יש בו סימנים ויש לו תובעים — חייב להכריז."},
+        {type:"נכון / לא נכון", q:"מצא עיגול דבילה ובתוכו חרס — לדעת רבי יהודה חייב להכריז.", a:["לא נכון","נכון","רק אם מצא בחנות","רק אם מצא בשדה"], correct:1, exp:"רבי יהודה אומר: כל שיש בו שינוי — חייב להכריז."},
+        {type:"נכון / לא נכון", q:"מצא ככר ובתוכו מעות — לדעת רבי יהודה הרי אלו שלו.", a:["נכון","רק אם הככר של נחתום","לא נכון","רק אם מצא ברשות הרבים"], correct:2, exp:"לדעת רבי יהודה, שינוי כזה מחייב הכרזה."},
+        {type:"מה הדין?", q:"מצא גוזלות מקושרין אחר הגפה או אחר הגדר. מה הדין?", a:["הרי אלו שלו","חייב להכריז","ייקח וימכור","לא ייגע בהן"], correct:3, exp:"המשנה: הרי זה לא ייגע בהן."},
+        {type:"מה הדין?", q:"מצא כלי מכוסה באשפה. מה הדין?", a:["לא ייגע בו","חייב להכריז","הרי אלו שלו","ישתמש בו"], correct:0, exp:"אם מכוסה — לא ייגע בו."},
+        {type:"מה הדין?", q:"מצא כלי מגולה באשפה. מה הדין?", a:["לא ייגע בו","הרי אלו שלו","נוטל ומכריז","זורק אותו"], correct:2, exp:"אם מגולה — נוטל ומכריז."},
+        {type:"מה הדין?", q:"מצא בגל או בכותל ישן. מה הדין?", a:["חייב להכריז","הרי אלו שלו","לא ייגע","יחזיר לבעל הבית"], correct:1, exp:"מצא בגל או בכותל ישן — הרי אלו שלו."},
+        {type:"מה הדין?", q:"מצא בכותל חדש, מחציו ולחוץ. מה הדין?", a:["של בעל הבית","לא ייגע","חייב להכריז בבית דין","שלו"], correct:3, exp:"מחציו ולחוץ — שלו."},
+        {type:"מה הדין?", q:"מצא בכותל חדש, מחציו ולפנים. מה הדין?", a:["שלו","של בעל הבית","לא ייגע","חייב למכור"], correct:1, exp:"מחציו ולפנים — של בעל הבית."},
+        {type:"מה הדין?", q:"מצא בחנות. מה הדין?", a:["הרי אלו שלו","של החנווני תמיד","חייב להכריז תמיד","לא ייגע"], correct:0, exp:"מצא בחנות — הרי אלו שלו."},
+        {type:"מה הדין?", q:"מצא בין התיבה ולחנווני. מה הדין?", a:["הרי אלו שלו","חייב להכריז","של חנווני","לא ייגע"], correct:2, exp:"בין התיבה ולחנווני — של חנווני."},
+        {type:"מה הדין?", q:"מצא לפני שולחני. מה הדין?", a:["של שולחני","חייב להכריז","לא ייגע","הרי אלו שלו"], correct:3, exp:"לפני שולחני — הרי אלו שלו."},
+        {type:"מה הדין?", q:"מצא בין הכיסא ולשולחני. מה הדין?", a:["לשולחני","הרי אלו שלו","חייב להכריז","לא ייגע"], correct:0, exp:"בין הכיסא ולשולחני — לשולחני."},
+        {type:"מה הדין?", q:"לקח פירות מחברו ומצא בהן מעות. מה הדין?", a:["חייב להכריז תמיד","הרי אלו שלו","לא ייגע","יחזיר למוכר מיד"], correct:1, exp:"לקח פירות ומצא בהן מעות — הרי אלו שלו."},
+        {type:"מה הדין?", q:"אם המעות שנמצאו בפירות היו צרורין. מה הדין?", a:["הרי אלו שלו","לא ייגע","ייתן לעניים","נוטל ומכריז"], correct:3, exp:"אם היו צרורין — נוטל ומכריז."},
+        {type:"ידע מהיר", q:"עד מתי חייב להכריז לדעת רבי יהודה?", a:["יום אחד בלבד","שלושה ימים","שלושה רגלים ואחר הרגל האחרון שבעה ימים","עד סוף השנה"], correct:2, exp:"רבי יהודה אומר: שלושה רגלים, ואחר הרגל האחרון שבעה ימים."},
+        {type:"נכון / לא נכון", q:"אם אדם אמר את האבדה ולא אמר את סימניה — נותנים לו.", a:["נכון","רק אם הוא שכן","רק אם הוא תלמיד חכם","לא נכון"], correct:3, exp:"אמר את האבדה ולא אמר סימניה — לא ייתן לו."},
+        {type:"מה הדין?", q:"מצא ספרים. מה עליו לעשות?", a:["קורא בהם אחת לשלושים יום","לא ייגע בהם לעולם","מוכר אותם מיד","משתמש בהם כל יום"], correct:0, exp:"מצא ספרים — קורא בהם אחת לשלושים יום."},
+        {type:"מה הדין?", q:"מצא כסות. מה עליו לעשות?", a:["קורע אותה","מוכר אותה מיד","מנערה אחת לשלושים יום","משתמש בה לכבודו"], correct:2, exp:"מצא כסות — מנערה אחת לשלושים יום."},
+        {type:"ידע מהיר", q:"אבידתו ואבידת אביו — מה קודם?", a:["אבידת אביו","שתיהן שוות","אבידת רבו","אבידתו"], correct:3, exp:"המשנה: אבידתו קודמת."}
+      ]
+    };
+
+    const el = id => document.getElementById(id);
+    const screens = ["startScreen","topicScreen","setupScreen","gameScreen","endScreen"];
+    let state = {
+      topic:null,
+      teamNames:["קבוצה א׳","קבוצה ב׳"],
+      scores:[0,0],
+      activeTeam:0,
+      selectedQuestions:[],
+      currentIndex:0,
+      secondsLeft:QUESTION_TIME,
+      timerId:null,
+      answered:false,
+      questionStartTs:0,
+      musicOn:false
+    };
+
+    function showScreen(id){
+      screens.forEach(s => el(s).classList.toggle("active", s===id));
+      el("topActions").classList.toggle("hide", id === "startScreen" || id === "topicScreen");
+      if(id !== "gameScreen") stopTimer();
+    }
+
+    function tryPlayMusic(){
+      const audio = el("bgMusic");
+      audio.volume = 0.38;
+      audio.play().then(()=>{
+        state.musicOn = true;
+        el("musicBtn").textContent = "כבה מוזיקה";
+      }).catch(()=>{
+        state.musicOn = false;
+        el("musicBtn").textContent = "הפעל מוזיקה";
+      });
+    }
+
+    function toggleMusic(){
+      const audio = el("bgMusic");
+      if(state.musicOn){
+        audio.pause();
+        state.musicOn = false;
+        el("musicBtn").textContent = "הפעל מוזיקה";
+      } else {
+        tryPlayMusic();
+      }
+    }
+
+    function beep(){
+      try{
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(720, ctx.currentTime);
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch(e) {}
+    }
+
+    function shuffle(array){
+      const arr = [...array];
+      for(let i=arr.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [arr[i],arr[j]] = [arr[j],arr[i]];
+      }
+      return arr;
+    }
+
+    function restartToStart(){
+      stopTimer();
+      state = {...state, topic:null, teamNames:["קבוצה א׳","קבוצה ב׳"], scores:[0,0], activeTeam:0, selectedQuestions:[], currentIndex:0, secondsLeft:QUESTION_TIME, answered:false};
+      el("teamAInput").value = "קבוצה א׳";
+      el("teamBInput").value = "קבוצה ב׳";
+      el("questionCountSelect").value = "25";
+      updateScores();
+      showScreen("startScreen");
+    }
+
+    function setupTopic(topic){
+      state.topic = topic;
+      el("selectedTopicLabel").textContent = topicLabels[topic];
+      showScreen("setupScreen");
+    }
+
+    function startGame(){
+      state.teamNames = [el("teamAInput").value.trim() || "קבוצה א׳", el("teamBInput").value.trim() || "קבוצה ב׳"];
+      state.scores = [0,0];
+      state.activeTeam = 0;
+      state.currentIndex = 0;
+      const count = Number(el("questionCountSelect").value) || 25;
+      state.selectedQuestions = shuffle(questions[state.topic]).slice(0, count);
+      el("topicBadge").textContent = topicLabels[state.topic];
+      el("teamAName").textContent = state.teamNames[0];
+      el("teamBName").textContent = state.teamNames[1];
+      updateScores();
+      showScreen("gameScreen");
+      tryPlayMusic();
+      renderQuestion();
+    }
+
+    function updateScores(){
+      el("teamAScore").textContent = state.scores[0];
+      el("teamBScore").textContent = state.scores[1];
+      el("teamACard").classList.toggle("active-team", state.activeTeam === 0);
+      el("teamBCard").classList.toggle("active-team", state.activeTeam === 1);
+    }
+
+    function renderQuestion(){
+      state.answered = false;
+      state.secondsLeft = QUESTION_TIME;
+      state.questionStartTs = Date.now();
+      const q = state.selectedQuestions[state.currentIndex];
+      el("questionCounter").textContent = `שאלה ${state.currentIndex + 1} מתוך ${state.selectedQuestions.length}`;
+      el("turnBanner").textContent = `התור של: ${state.teamNames[state.activeTeam]}`;
+      el("questionText").textContent = q.q;
+      el("feedbackBox").className = "feedback";
+      el("feedbackTitle").textContent = "";
+      el("feedbackText").textContent = "";
+      el("nextBtn").classList.add("hide");
+      const letters = ["א","ב","ג","ד"];
+      el("answersBox").innerHTML = q.a.map((ans, idx)=>`<button class="answer" data-index="${idx}"><span class="letter">${letters[idx]}</span><span>${ans}</span></button>`).join("");
+      document.querySelectorAll(".answer").forEach(btn => btn.addEventListener("click", () => answerQuestion(Number(btn.dataset.index))));
+      updateScores();
+      startTimer();
+    }
+
+    function startTimer(){
+      stopTimer();
+      updateTimerDisplay();
+      state.timerId = setInterval(()=>{
+        state.secondsLeft--;
+        updateTimerDisplay();
+        if(state.secondsLeft <= 0){
+          handleTimeout();
+        }
+      },1000);
+    }
+
+    function stopTimer(){
+      if(state.timerId){
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function updateTimerDisplay(){
+      const timer = el("timer");
+      timer.textContent = state.secondsLeft;
+      timer.classList.toggle("warning", state.secondsLeft <= 10 && state.secondsLeft > 5);
+      timer.classList.toggle("danger-timer", state.secondsLeft <= 5);
+    }
+
+    function answerQuestion(selectedIdx){
+      if(state.answered) return;
+      state.answered = true;
+      stopTimer();
+      const q = state.selectedQuestions[state.currentIndex];
+      const elapsed = (Date.now() - state.questionStartTs) / 1000;
+      const isCorrect = selectedIdx === q.correct;
+      let points = 0;
+      if(isCorrect){
+        points = NORMAL_POINTS + (elapsed <= SPEED_BONUS_LIMIT ? SPEED_BONUS : 0);
+        state.scores[state.activeTeam] += points;
+      }
+      revealAnswer(selectedIdx, isCorrect, points);
+      updateScores();
+    }
+
+    function handleTimeout(){
+      if(state.answered) return;
+      state.answered = true;
+      stopTimer();
+      beep();
+      revealAnswer(null, false, 0, true);
+    }
+
+    function revealAnswer(selectedIdx, isCorrect, points, timeout=false){
+      const q = state.selectedQuestions[state.currentIndex];
+      document.querySelectorAll(".answer").forEach((btn, idx)=>{
+        btn.disabled = true;
+        if(idx === q.correct) btn.classList.add("correct");
+        if(selectedIdx === idx && idx !== q.correct) btn.classList.add("wrong");
+      });
+      const fb = el("feedbackBox");
+      fb.classList.add("show");
+      if(timeout){
+        fb.classList.add("timeout");
+        el("feedbackTitle").textContent = "הזמן נגמר";
+        el("feedbackText").textContent = `התשובה הנכונה: ${["א","ב","ג","ד"][q.correct]}. ${q.exp}`;
+      } else if(isCorrect){
+        fb.classList.add("good");
+        el("feedbackTitle").textContent = points > NORMAL_POINTS ? `נכון! +${points} נקודות, כולל בונוס מהירות` : `נכון! +${points} נקודות`;
+        el("feedbackText").textContent = q.exp;
+      } else {
+        fb.classList.add("bad");
+        el("feedbackTitle").textContent = "לא נכון";
+        el("feedbackText").textContent = `התשובה הנכונה: ${["א","ב","ג","ד"][q.correct]}. ${q.exp}`;
+      }
+      el("nextBtn").classList.remove("hide");
+    }
+
+    function nextQuestion(){
+      state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+      state.currentIndex++;
+      if(state.currentIndex >= state.selectedQuestions.length){
+        endGame();
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function endGame(){
+      stopTimer();
+      el("finalTeamAName").textContent = state.teamNames[0];
+      el("finalTeamBName").textContent = state.teamNames[1];
+      el("finalTeamAScore").textContent = state.scores[0];
+      el("finalTeamBScore").textContent = state.scores[1];
+      if(state.scores[0] > state.scores[1]){
+        el("winnerText").textContent = `המנצחת: ${state.teamNames[0]}!`;
+      } else if(state.scores[1] > state.scores[0]){
+        el("winnerText").textContent = `המנצחת: ${state.teamNames[1]}!`;
+      } else {
+        el("winnerText").textContent = "תיקו! שתי הקבוצות ניצחו בלימוד";
+      }
+      showScreen("endScreen");
+    }
+
+    el("startBtn").addEventListener("click", () => showScreen("topicScreen"));
+    document.querySelectorAll(".topic-card").forEach(btn => btn.addEventListener("click", () => setupTopic(btn.dataset.topic)));
+    el("beginGameBtn").addEventListener("click", startGame);
+    el("nextBtn").addEventListener("click", nextQuestion);
+    el("restartBtn").addEventListener("click", restartToStart);
+    el("musicBtn").addEventListener("click", toggleMusic);
+    el("newGameBtn").addEventListener("click", restartToStart);
+    el("sameTopicBtn").addEventListener("click", () => {
+      el("teamAInput").value = state.teamNames[0];
+      el("teamBInput").value = state.teamNames[1];
+      showScreen("setupScreen");
+    });
+  </script>
+</body>
+</html>
